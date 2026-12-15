@@ -32,11 +32,17 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle -p extracted assembleDebug
+          PROJECT_DIR=$(find extracted -name settings.gradle.kts -type f | head -n 1 | xargs dirname)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Project directory not found"
+            exit 1
+          fi
+          echo "Building project at: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: brain-challenge-apk
-          path: extracted/app/build/outputs/apk/debug/*.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
